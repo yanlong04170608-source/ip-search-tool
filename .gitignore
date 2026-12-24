@@ -1,0 +1,23 @@
+# 编译产物与驱动安装包（随 GitHub Releases 分发，不进 Git 历史）
+*.exe
+*.log
+
+# 历史临时调试与图标生成中间脚本
+check_js.js
+detect_device.py
+listen_all.py
+scan_1_subnet.py
+sniff.py
+test_*.py
+test_uac.ps1
+fix_icon_ref.py
+make_icon.py
+build_icons.py
+update_shortcut_gen.py
+favicon_b64.txt
+icon_b64.txt
+icon.ico
+icon.png
+icon_hd.png
+icon_transparent.png
+favicon.png

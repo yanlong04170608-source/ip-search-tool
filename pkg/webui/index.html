@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IP搜索工具AI测试版</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <style>
+        :root {
+            --bg-root: #090e1a;
+            --bg-header: #0f172a;
+            --bg-panel: #131c2e;
+            --bg-card: #1a2438;
+            --bg-card-hover: #212e47;
+            --bg-input: #0a101d;
+            --border-subtle: rgba(148, 163, 184, 0.14);
+            --border-strong: rgba(148, 163, 184, 0.25);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-blue: #38bdf8;
+            --accent-primary: #0ea5e9;
+            --accent-emerald: #10b981;
+            --accent-violet: #8b5cf6;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+            user-select: none;
+        }
+
+        /* 精致暗夜滚动条 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-root);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #28354d;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3b4c6b;
+        }
+
+        body {
+            background-color: var(--bg-root);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ==================== 顶部应用栏 ==================== */
+        header {
+            background: linear-gradient(180deg, #111b2e 0%, #0d1525 100%);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-shrink: 0;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(16, 185, 129, 0.2));
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.15);
+        }
+
+        .brand-logo img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+        }
+
+        .brand-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-title {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            color: #f8fafc;
+        }
+
+        .version-pill {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.12);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            letter-spacing: 0.5px;
+        }
+
+        .brand-desc {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .npcap-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border-radius: 8px;
+            padding: 6px 11px;
+            font-size: 11.5px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.18s;
+        }
+        .npcap-chip.ready {
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #6ee7b7;
+        }
+        .npcap-chip.missing {
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            color: #fcd34d;
+            cursor: pointer;
+        }
+        .npcap-chip.missing:hover {
+            background: rgba(245, 158, 11, 0.25);
+        }
+
+        .host-info-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .host-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent-emerald);
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
+        }
+
+        .host-ip-val {
+            font-family: "Consolas", "Cascadia Code", monospace;
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+
+        .btn-icon-subtle {
+            background: rgba(30, 41, 59, 0.7);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 7px;
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.18s;
+            font-size: 13px;
+        }
+
+        .btn-icon-subtle:hover {
+            background: var(--bg-card-hover);
+            color: #f8fafc;
+            border-color: var(--border-strong);
+        }
+
+        /* ==================== 主控制工具栏 ==================== */
+        .toolbar-area {
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 14px 20px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .top-progress-track {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 2px;
+            background: transparent;
+            overflow: hidden;
+        }
+
+        .top-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #0ea5e9, #10b981, #8b5cf6);
+            transition: width 0.25s ease;
+        }
+
+        .top-progress-bar.scanning {
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+        }
+
+        .main-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-scan {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 0 22px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 40px;
+            min-width: 114px;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+            transition: all 0.2s ease;
+        }
+
+        .btn-scan:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.36);
+        }
+
+        .btn-scan.is-scanning {
+            background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+            box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+        }
+
+        .btn-stop {
+            background: rgba(30, 41, 59, 0.9);
+            color: #fb7185;
+            border: 1px solid rgba(244, 63, 94, 0.28);
+            border-radius: 8px;
+            padding: 0 15px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 40px;
+            transition: all 0.18s;
+        }
+
+        .btn-stop:hover:not(:disabled) {
+            background: rgba(244, 63, 94, 0.15);
+            border-color: rgba(244, 63, 94, 0.55);
+        }
+
+        .btn-stop:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* IP 范围输入框 */
+        .ip-input-group {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            height: 40px;
+            overflow: hidden;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .ip-input-group:focus-within {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+        }
+
+        .btn-ip-quick {
+            background: #1a2438;
+            color: #38bdf8;
+            font-weight: 700;
+            border: none;
+            border-right: 1px solid var(--border-subtle);
+            padding: 0 14px;
+            height: 100%;
+            cursor: pointer;
+            font-size: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+            transition: background 0.15s;
+        }
+
+        .btn-ip-quick:hover {
+            background: #24324d;
+        }
+
+        .ip-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 0 12px;
+            color: #f8fafc;
+            font-size: 13.5px;
+            font-family: "Consolas", "Cascadia Code", monospace;
+            user-select: text;
+        }
+
+        .ip-input:focus {
+            outline: none;
+        }
+
+        .btn-clear-input {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 0 10px;
+            height: 100%;
+            cursor: pointer;
+            font-size: 13px;
+            transition: color 0.15s;
+        }
+
+        .btn-clear-input:hover {
+            color: #f8fafc;
+        }
+
+        /* 过滤搜索框 */
+        .filter-input-box {
+            position: relative;
+            width: 240px;
+        }
+
+        .filter-input {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 0 12px 0 34px;
+            color: #f8fafc;
+            font-size: 13px;
+            height: 40px;
+            user-select: text;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .filter-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+        }
+
+        .filter-icon {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 13px;
+            pointer-events: none;
+        }
+
+        /* 第二行：快捷网段标签 + 跨网段开关 */
+        .sub-controls-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .subnet-tags {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            flex-wrap: wrap;
+        }
+
+        .subnet-tags-list {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .tag-pill {
+            background: rgba(30, 41, 59, 0.75);
+            color: #cbd5e1;
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            padding: 3px 10px;
+            cursor: pointer;
+            font-size: 11.5px;
+            font-family: "Consolas", monospace;
+            transition: all 0.15s;
+        }
+
+        .tag-pill:hover {
+            background: rgba(56, 189, 248, 0.14);
+            color: #7dd3fc;
+            border-color: rgba(56, 189, 248, 0.45);
+        }
+
+        .tag-pill.extra {
+            border-color: rgba(14, 165, 233, 0.35);
+            color: #7dd3fc;
+            background: rgba(14, 165, 233, 0.08);
+        }
+
+        /* 跨网段自动发现开关 */
+        .cross-toggle-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            background: rgba(139, 92, 246, 0.08);
+            border: 1px solid rgba(139, 92, 246, 0.28);
+            border-radius: 8px;
+            padding: 4px 12px;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+
+        .cross-toggle-box:hover {
+            background: rgba(139, 92, 246, 0.14);
+            border-color: rgba(139, 92, 246, 0.45);
+        }
+
+        .cross-toggle-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #ddd6fe;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .switch {
+            position: relative;
+            width: 34px;
+            height: 19px;
+            display: inline-block;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #334155;
+            border-radius: 999px;
+            transition: 0.2s;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 13px;
+            width: 13px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            transition: 0.2s;
+        }
+
+        .switch input:checked + .slider {
+            background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+        }
+
+        .switch input:checked + .slider:before {
+            transform: translateX(15px);
+        }
+
+        /* ==================== 统计概览与快速分类条 ==================== */
+        .stats-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 20px;
+            background: #0d1424;
+            border-bottom: 1px solid var(--border-subtle);
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .stat-tabs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .stat-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 13px;
+            border-radius: 8px;
+            background: rgba(26, 36, 56, 0.65);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.16s;
+        }
+
+        .stat-pill:hover {
+            background: var(--bg-card-hover);
+            color: var(--text-primary);
+        }
+
+        .stat-pill.active {
+            background: rgba(14, 165, 233, 0.16);
+            border-color: rgba(56, 189, 248, 0.5);
+            color: #f8fafc;
+        }
+
+        .stat-pill.active.cross {
+            background: rgba(139, 92, 246, 0.18);
+            border-color: rgba(167, 139, 250, 0.55);
+            color: #f5f3ff;
+        }
+
+        .stat-pill.active.cam {
+            background: rgba(244, 63, 94, 0.15);
+            border-color: rgba(251, 113, 133, 0.5);
+            color: #fff1f2;
+        }
+
+        .stat-count {
+            font-family: "Consolas", monospace;
+            font-size: 12px;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.8);
+            color: #e2e8f0;
+        }
+
+        .stat-pill.cross .stat-count {
+            color: #c4b5fd;
+        }
+
+        .stat-pill.local .stat-count {
+            color: #6ee7b7;
+        }
+
+        .stat-pill.cam .stat-count {
+            color: #fda4af;
+        }
+
+        .hint-text {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ==================== 主表格视图 ==================== */
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            position: relative;
+            background: var(--bg-root);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        thead {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: #101829;
+            box-shadow: 0 1px 0 var(--border-subtle);
+        }
+
+        th {
+            color: var(--text-secondary);
+            padding: 11px 14px;
+            font-weight: 600;
+            font-size: 12px;
+            letter-spacing: 0.3px;
+            border-bottom: 1px solid var(--border-subtle);
+            white-space: nowrap;
+        }
+
+        th.sortable {
+            cursor: pointer;
+            transition: color 0.15s;
+        }
+
+        th.sortable:hover {
+            color: #f8fafc;
+        }
+
+        .sort-ind {
+            margin-left: 4px;
+            font-size: 10px;
+            color: var(--accent-blue);
+        }
+
+        td {
+            padding: 11px 14px;
+            border-bottom: 1px solid rgba(30, 41, 59, 0.7);
+            vertical-align: middle;
+            user-select: text;
+        }
+
+        tbody tr.device-row {
+            cursor: pointer;
+            transition: background-color 0.12s ease;
+        }
+
+        tbody tr.device-row:hover {
+            background-color: rgba(30, 41, 59, 0.72);
+        }
+
+        tbody tr.device-row.is-cross {
+            background-color: rgba(139, 92, 246, 0.045);
+        }
+
+        tbody tr.device-row.is-cross:hover {
+            background-color: rgba(139, 92, 246, 0.11);
+        }
+
+        .toggle-arrow {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border-radius: 5px;
+            font-size: 10px;
+            color: var(--text-muted);
+            transition: all 0.18s;
+        }
+
+        .toggle-arrow.has-details:hover {
+            background: rgba(148, 163, 184, 0.15);
+            color: #f8fafc;
+        }
+
+        .toggle-arrow.expanded {
+            transform: rotate(90deg);
+            color: var(--accent-blue);
+        }
+
+        /* 状态与跨网段标记 */
+        .status-cell {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-emerald);
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.75);
+            flex-shrink: 0;
+        }
+
+        .badge-cross {
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 5px;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(14, 165, 233, 0.25));
+            color: #ddd6fe;
+            border: 1px solid rgba(167, 139, 250, 0.5);
+            white-space: nowrap;
+        }
+
+        .badge-local {
+            font-size: 10.5px;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 5px;
+            background: rgba(16, 185, 129, 0.1);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            white-space: nowrap;
+        }
+
+        .source-tag {
+            font-size: 10px;
+            color: var(--text-muted);
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border-subtle);
+            border-radius: 4px;
+            padding: 1px 5px;
+            white-space: nowrap;
+        }
+
+        /* IP & MAC 可复制单元 */
+        .copy-cell {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ip-text {
+            font-family: "Consolas", "Cascadia Code", monospace;
+            font-weight: 700;
+            color: #38bdf8;
+            font-size: 13.5px;
+        }
+
+        .device-row.is-cross .ip-text {
+            color: #c4b5fd;
+        }
+
+        .mac-text {
+            font-family: "Consolas", "Cascadia Code", monospace;
+            color: #cbd5e1;
+            font-size: 12.5px;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-copy-mini {
+            opacity: 0;
+            background: rgba(51, 65, 85, 0.8);
+            border: 1px solid var(--border-subtle);
+            color: #cbd5e1;
+            border-radius: 4px;
+            padding: 1px 5px;
+            font-size: 10px;
+            cursor: pointer;
+            transition: opacity 0.15s, background 0.15s;
+        }
+
+        tr.device-row:hover .btn-copy-mini {
+            opacity: 1;
+        }
+
+        .btn-copy-mini:hover {
+            background: var(--accent-primary);
+            color: #fff;
+            border-color: var(--accent-primary);
+        }
+
+        /* 厂商与设备类型 */
+        .vendor-badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 600;
+            background: rgba(51, 65, 85, 0.55);
+            color: #cbd5e1;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            max-width: 210px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        .vendor-badge.camera {
+            background: rgba(244, 63, 94, 0.12);
+            color: #fda4af;
+            border-color: rgba(244, 63, 94, 0.38);
+        }
+
+        .vendor-badge.windows {
+            background: rgba(59, 130, 246, 0.14);
+            color: #93c5fd;
+            border-color: rgba(59, 130, 246, 0.38);
+        }
+
+        .vendor-badge.router {
+            background: rgba(245, 158, 11, 0.12);
+            color: #fcd34d;
+            border-color: rgba(245, 158, 11, 0.38);
+        }
+
+        .type-cell {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            color: #e2e8f0;
+        }
+
+        /* 快捷工具按钮 */
+        .action-pill {
+            background: rgba(30, 41, 59, 0.85);
+            color: #7dd3fc;
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-left: 5px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.15s;
+        }
+
+        .action-pill:hover {
+            background: var(--accent-primary);
+            color: #ffffff;
+            border-color: var(--accent-primary);
+        }
+
+        /* ==================== 展开详情面板 ==================== */
+        .details-row {
+            background: #0b1120;
+        }
+
+        .details-container {
+            padding: 14px 28px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            border-left: 3px solid var(--accent-primary);
+        }
+
+        .details-row.is-cross .details-container {
+            border-left-color: var(--accent-violet);
+        }
+
+        .meta-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding: 10px 14px;
+            background: rgba(19, 28, 46, 0.8);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .meta-key {
+            color: var(--text-muted);
+        }
+
+        .meta-val {
+            color: #e2e8f0;
+            font-family: "Consolas", monospace;
+            font-weight: 600;
+        }
+
+        .service-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 10px;
+        }
+
+        .service-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            transition: border-color 0.15s;
+        }
+
+        .service-card:hover {
+            border-color: var(--border-strong);
+        }
+
+        .service-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .service-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .service-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #f8fafc;
+        }
+
+        .service-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 210px;
+        }
+
+        .btn-act {
+            background: #273549;
+            color: #e2e8f0;
+            border: 1px solid var(--border-strong);
+            border-radius: 6px;
+            padding: 5px 11px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: all 0.15s;
+        }
+
+        .btn-act:hover {
+            background: var(--accent-primary);
+            color: #ffffff;
+            border-color: var(--accent-primary);
+        }
+
+        /* ==================== 空状态 ==================== */
+        .empty-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 90px 20px;
+            color: var(--text-secondary);
+            text-align: center;
+            gap: 10px;
+        }
+
+        .empty-icon-ring {
+            width: 68px;
+            height: 68px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.12), rgba(139, 92, 246, 0.12));
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            margin-bottom: 6px;
+        }
+
+        .empty-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+
+        .empty-sub {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            max-width: 480px;
+            line-height: 1.6;
+        }
+
+        /* ==================== 底部状态栏 ==================== */
+        footer {
+            background: var(--bg-header);
+            border-top: 1px solid var(--border-subtle);
+            padding: 8px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-secondary);
+            flex-shrink: 0;
+        }
+
+        .footer-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex: 1;
+        }
+
+        .progress-bar-wrap {
+            width: 180px;
+            height: 6px;
+            background: #0a101d;
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0ea5e9, #10b981);
+            width: 0%;
+            transition: width 0.25s ease;
+        }
+
+        .footer-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* ==================== Toast 轻提示 ==================== */
+        .toast-container {
+            position: fixed;
+            right: 20px;
+            bottom: 48px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: rgba(15, 23, 42, 0.96);
+            color: #f8fafc;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 12.5px;
+            font-weight: 500;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: toastIn 0.22s ease-out;
+        }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 顶部品牌与本机网卡状态栏 -->
+    <header>
+        <div class="brand-box">
+            <div class="brand-logo">
+                <img src="/favicon.ico" alt="Logo">
+            </div>
+            <div>
+                <div class="brand-title-row">
+                    <span class="brand-title">IP搜索工具AI测试版</span>
+                    <span class="version-pill">PRO ENGINE</span>
+                </div>
+                <div class="brand-desc">物理二层多协议穿透 · 智能摄像头与主机识别 · 5.3万 IEEE OUI 厂商库</div>
+            </div>
+        </div>
+        <div class="header-right">
+            <button id="npcapChip" class="npcap-chip ready" style="display:none;cursor:default;" onclick="handleNpcapClick()"></button>
+            <div class="host-info-chip" id="hostInfoChip" title="当前本机活动的物理网卡地址">
+                <span class="host-dot"></span>
+                <span>本机网卡:</span>
+                <span class="host-ip-val" id="hostIpLabel">检测中...</span>
+            </div>
+            <button class="btn-icon-subtle" onclick="loadSubnets(true)" title="重新检测本机网卡与网段">🔄</button>
+        </div>
+    </header>
+
+    <!-- 主控制区 -->
+    <div class="toolbar-area">
+        <div class="main-controls">
+            <button class="btn-scan" id="scanBtn" onclick="toggleScan()">
+                <span id="scanBtnIcon">▶</span>
+                <span id="scanBtnText">扫 描</span>
+            </button>
+            <button class="btn-stop" id="stopBtn" onclick="stopScan()" disabled>
+                <span>⏹</span> 停止
+            </button>
+
+            <div class="ip-input-group">
+                <button class="btn-ip-quick" onclick="fillDefaultSubnet()" title="点击一键填入本机网段范围">
+                    ⚡ 本机网段
+                </button>
+                <input type="text" id="targetsInput" class="ip-input" placeholder="输入扫描范围，例如: 192.168.1.1-254, 192.168.16.1-254 或 10.0.0.0/24">
+                <button class="btn-clear-input" onclick="clearTargets()" title="清空输入框">✕</button>
+            </div>
+
+            <div class="filter-input-box">
+                <span class="filter-icon">🔍</span>
+                <input type="text" id="filterInput" class="filter-input" placeholder="过滤 IP / 名称 / MAC / 厂商..." oninput="applyFilter()">
+            </div>
+        </div>
+
+        <div class="sub-controls-row">
+            <div class="subnet-tags">
+                <span>快捷网段:</span>
+                <div class="subnet-tags-list" id="localTags">加载中...</div>
+            </div>
+
+            <label class="cross-toggle-box" title="开启后无需修改本机网卡IP，自动通过二层多协议广播/组播捕获同交换机或直连的其他网段设备及其 MAC 地址">
+                <span class="cross-toggle-label">
+                    <span>📡</span>
+                    <span>跨网段自动发现</span>
+                </span>
+                <span class="switch">
+                    <input type="checkbox" id="crossSubnetToggle" checked>
+                    <span class="slider"></span>
+                </span>
+            </label>
+        </div>
+
+        <div class="top-progress-track">
+            <div class="top-progress-bar" id="topProgressBar"></div>
+        </div>
+    </div>
+
+    <!-- 实时分类统计条 -->
+    <div class="stats-bar">
+        <div class="stat-tabs">
+            <button class="stat-pill active" id="tab-all" onclick="setCategory('all')">
+                <span>全部在线</span>
+                <span class="stat-count" id="cnt-all">0</span>
+            </button>
+            <button class="stat-pill local" id="tab-local" onclick="setCategory('local')">
+                <span>本机网段</span>
+                <span class="stat-count" id="cnt-local">0</span>
+            </button>
+            <button class="stat-pill cross" id="tab-cross" onclick="setCategory('cross')">
+                <span>跨网段设备</span>
+                <span class="stat-count" id="cnt-cross">0</span>
+            </button>
+            <button class="stat-pill cam" id="tab-camera" onclick="setCategory('camera')">
+                <span>安防摄像头</span>
+                <span class="stat-count" id="cnt-camera">0</span>
+            </button>
+        </div>
+        <div class="hint-text">
+            <span>💡 提示：点击任意行可展开设备档案与开放服务，悬停 IP / MAC 可一键复制</span>
+        </div>
+    </div>
+
+    <!-- 主表格区 -->
+    <div class="content-area">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 44px; text-align: center;">详情</th>
+                    <th style="width: 175px;">状态 / 网段标识</th>
+                    <th class="sortable" onclick="sortBy('name')">名称 / 型号 <span class="sort-ind" id="sort-name"></span></th>
+                    <th class="sortable" onclick="sortBy('ip')">IP 地址 <span class="sort-ind" id="sort-ip">▲</span></th>
+                    <th class="sortable" onclick="sortBy('mac')">MAC 地址 <span class="sort-ind" id="sort-mac"></span></th>
+                    <th class="sortable" onclick="sortBy('manufacturer')">制造商 (OUI) <span class="sort-ind" id="sort-manufacturer"></span></th>
+                    <th class="sortable" onclick="sortBy('device_type')">设备类型 <span class="sort-ind" id="sort-device_type"></span></th>
+                    <th style="text-align: right; width: 170px;">快捷工具</th>
+                </tr>
+            </thead>
+            <tbody id="deviceTableBody">
+                <tr>
+                    <td colspan="8">
+                        <div class="empty-placeholder">
+                            <div class="empty-icon-ring">📡</div>
+                            <div class="empty-title">准备就绪，点击左上角“扫 描”开始探测</div>
+                            <div class="empty-sub">已内置 ONVIF / 海康 SADP / 大华 DHIP / 雄迈 / TP-Link / SSDP / mDNS / NetBIOS 全协议二层穿透引擎。开启“跨网段自动发现”后，无需修改电脑 IP 即可自动呈现直连的其他网段设备与 MAC 地址。</div>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 底部状态栏 -->
+    <footer>
+        <div class="footer-left">
+            <div class="progress-bar-wrap">
+                <div class="progress-bar-fill" id="progressBar"></div>
+            </div>
+            <span id="statusText">就绪</span>
+        </div>
+        <div class="footer-right">
+            <span>跨网段: <strong id="footerCrossCount" style="color: #c4b5fd;">0</strong> 台</span>
+            <span>总计在线: <strong id="onlineCount" style="color: var(--accent-emerald);">0</strong> 台</span>
+        </div>
+    </footer>
+
+    <!-- 右下角 Toast 通知容器 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        let allDevices = [];
+        let filteredDevices = [];
+        let isRunning = false;
+        let pollInterval = null;
+        let expandedIPs = new Set();
+        let defaultRange = "";
+        let activeCategory = "all";
+        let sortField = "ip";
+        let sortAsc = true;
+        let scanStartTime = 0;
+        let isNpcapReady = false;
+        let localNpcapFile = "";
+        let npcapWatchTimer = null;
+
+        // 初始化
+        function initApp() {
+            loadSubnets(false);
+        }
+
+        initApp();
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        }
+        window.addEventListener('load', initApp);
+
+        setTimeout(() => {
+            const tagBox = document.getElementById('localTags');
+            if (tagBox && tagBox.textContent.includes('加载中')) {
+                loadSubnets(false);
+            }
+        }, 500);
+
+        // 快捷键支持：Enter 开始扫描，Escape 清空过滤
+        document.getElementById('targetsInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !isRunning) {
+                startScan();
+            }
+        });
+        document.getElementById('filterInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                e.target.value = '';
+                applyFilter();
+            }
+        });
+
+        function showToast(msg, icon = '✅') {
+            const container = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            el.className = 'toast';
+            el.innerHTML = `<span>${icon}</span><span>${escapeHtml(msg)}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.transition = 'opacity 0.25s, transform 0.25s';
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(8px)';
+                setTimeout(() => el.remove(), 260);
+            }, 2400);
+        }
+
+        function loadSubnets(notify) {
+            fetch('/api/subnets')
+                .then(r => r.json())
+                .then(data => {
+                    const tagBox = document.getElementById('localTags');
+                    tagBox.innerHTML = '';
+
+                    // 更新顶部本机 IP 与 Npcap L2 二层引擎状态显示
+                    const hostLabel = document.getElementById('hostIpLabel');
+                    if (data.local_ips && data.local_ips.length > 0) {
+                        hostLabel.textContent = data.local_ips.join(' / ');
+                    } else if (data.subnets && data.subnets.length > 0) {
+                        hostLabel.textContent = data.subnets.join(' / ');
+                    } else {
+                        hostLabel.textContent = '未检测到活动物理网卡';
+                    }
+
+                    const npcapChip = document.getElementById('npcapChip');
+                    isNpcapReady = !!data.npcap_ready;
+                    localNpcapFile = data.local_npcap_installer || '';
+                    if (npcapChip) {
+                        npcapChip.style.display = 'inline-flex';
+                        if (isNpcapReady) {
+                            npcapChip.className = 'npcap-chip ready';
+                            npcapChip.style.cursor = 'default';
+                            npcapChip.textContent = '⚡ L2 跨网段引擎已就绪';
+                            npcapChip.title = data.npcap_desc || 'Npcap 二层原始帧穿透已激活，零改本机IP即可跨网段搜出设备与MAC';
+                            if (npcapWatchTimer) {
+                                clearInterval(npcapWatchTimer);
+                                npcapWatchTimer = null;
+                                showToast('Npcap 驱动已安装成功，L2 跨网段引擎已热激活！', '🎉');
+                            }
+                        } else if (localNpcapFile) {
+                            npcapChip.className = 'npcap-chip missing';
+                            npcapChip.style.cursor = 'pointer';
+                            npcapChip.textContent = '⚡ 一键安装 Npcap (启用全网段穿透)';
+                            npcapChip.title = `检测到同目录安装包 ${localNpcapFile}，点击立即拉起安装向导，安装完成后自动生效无需重启`;
+                        } else {
+                            npcapChip.className = 'npcap-chip missing';
+                            npcapChip.style.cursor = 'pointer';
+                            npcapChip.textContent = '⚠️ 未安装 Npcap (点击前往官网下载)';
+                            npcapChip.title = '安装免费 Npcap 驱动后，无需修改本机 IP 即可通过二层 Raw ARP 扫出任意跨网段设备与 MAC';
+                        }
+                    }
+
+                    if (data.ranges && data.ranges.length > 0) {
+                        defaultRange = data.ranges.join(', ');
+                        if (!document.getElementById('targetsInput').value) {
+                            document.getElementById('targetsInput').value = defaultRange;
+                        }
+
+                        data.ranges.forEach((rng, idx) => {
+                            const cidr = (data.subnets && data.subnets[idx]) ? data.subnets[idx] : rng;
+                            const pill = document.createElement('span');
+                            pill.className = 'tag-pill';
+                            pill.textContent = '+ ' + rng + ' (本机网段)';
+                            pill.title = '子网: ' + cidr + '（点击追加到搜索框）';
+                            pill.onclick = () => appendTarget(rng);
+                            tagBox.appendChild(pill);
+                        });
+                    }
+
+                    // 常见出厂网段与安防网段快捷胶囊 (出厂网段从 1 开始，不含 0.x)
+                    const extraRanges = [
+                        { range: '192.168.1.1-192.168.1.254', label: '+ 192.168.1.x (出厂网段)' },
+                        { range: '192.168.16.1-192.168.16.254', label: '+ 192.168.16.x (常见IPC网段)' }
+                    ];
+                    extraRanges.forEach(item => {
+                        if (!defaultRange.includes(item.range)) {
+                            const pill = document.createElement('span');
+                            pill.className = 'tag-pill extra';
+                            pill.textContent = item.label;
+                            pill.title = '点击一键追加到扫描范围';
+                            pill.onclick = () => appendTarget(item.range);
+                            tagBox.appendChild(pill);
+                        }
+                    });
+
+                    if (!document.getElementById('targetsInput').value) {
+                        document.getElementById('targetsInput').value = '192.168.1.1-192.168.1.254';
+                    }
+                    if (notify) {
+                        showToast('已刷新本机活动物理网卡信息', '🔄');
+                    }
+                })
+                .catch(() => {
+                    const tagBox = document.getElementById('localTags');
+                    tagBox.innerHTML = '<span style="color:#fda4af;font-size:11px;">网卡检测重试中...</span>';
+                    if (!document.getElementById('targetsInput').value) {
+                        document.getElementById('targetsInput').value = '192.168.1.1-192.168.1.254';
+                    }
+                });
+        }
+
+        function handleNpcapClick() {
+            if (isNpcapReady) {
+                showToast('L2 跨网段原始帧引擎已处于激活状态', '⚡');
+                return;
+            }
+            fetch('/api/install-npcap', { method: 'POST' })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.status === 'already_ready') {
+                        loadSubnets(false);
+                        return;
+                    }
+                    if (data.status === 'launched_local') {
+                        showToast(`已拉起本地安装程序 ${data.file}，请按向导完成安装（完成后自动激活）`, '🚀');
+                        startNpcapWatcher();
+                    } else {
+                        showToast('未发现本地安装包，已为您打开 Npcap 官网下载页', '🌐');
+                        startNpcapWatcher();
+                    }
+                })
+                .catch(e => showToast('拉起安装向导失败: ' + e, '❌'));
+        }
+
+        // 安装期间自动轻轮询检测驱动是否就绪，就绪后自动热激活，无需重启软件
+        function startNpcapWatcher() {
+            if (npcapWatchTimer) clearInterval(npcapWatchTimer);
+            let tries = 0;
+            npcapWatchTimer = setInterval(() => {
+                tries++;
+                if (tries > 45 || isNpcapReady) {
+                    clearInterval(npcapWatchTimer);
+                    npcapWatchTimer = null;
+                    return;
+                }
+                loadSubnets(false);
+            }, 2000);
+        }
+
+        function fillDefaultSubnet() {
+            if (defaultRange) {
+                document.getElementById('targetsInput').value = defaultRange;
+                showToast('已填入本机网段: ' + defaultRange, '⚡');
+            }
+        }
+
+        function clearTargets() {
+            const input = document.getElementById('targetsInput');
+            input.value = '';
+            input.focus();
+        }
+
+        function appendTarget(target) {
+            const input = document.getElementById('targetsInput');
+            const val = input.value.trim();
+            if (!val) {
+                input.value = target;
+            } else if (!val.includes(target)) {
+                input.value = val + ', ' + target;
+            }
+        }
+
+        function setCategory(cat) {
+            activeCategory = cat;
+            ['all', 'local', 'cross', 'camera'].forEach(c => {
+                const el = document.getElementById('tab-' + c);
+                if (el) el.classList.toggle('active', c === cat);
+            });
+            applyFilter();
+        }
+
+        function sortBy(field) {
+            if (sortField === field) {
+                sortAsc = !sortAsc;
+            } else {
+                sortField = field;
+                sortAsc = true;
+            }
+            ['name', 'ip', 'mac', 'manufacturer', 'device_type'].forEach(f => {
+                const el = document.getElementById('sort-' + f);
+                if (el) el.textContent = (f === sortField) ? (sortAsc ? '▲' : '▼') : '';
+            });
+            applyFilter();
+        }
+
+        function ipToNum(ip) {
+            if (!ip) return 0;
+            const p = ip.split('.');
+            if (p.length !== 4) return 0;
+            return ((+p[0]) * 16777216) + ((+p[1]) * 65536) + ((+p[2]) * 256) + (+p[3]);
+        }
+
+        function toggleScan() {
+            if (isRunning) {
+                stopScan();
+            } else {
+                startScan();
+            }
+        }
+
+        function startScan() {
+            const targets = document.getElementById('targetsInput').value.trim();
+            if (!targets) {
+                showToast('请输入至少一个目标 IP 范围或网段', '⚠️');
+                return;
+            }
+
+            const crossSubnet = document.getElementById('crossSubnetToggle').checked;
+
+            isRunning = true;
+            scanStartTime = Date.now();
+            allDevices = [];
+            filteredDevices = [];
+            expandedIPs.clear();
+            updateCounts();
+            renderTable();
+
+            updateScanButton(true);
+            document.getElementById('stopBtn').disabled = false;
+            document.getElementById('progressBar').style.width = '4%';
+            document.getElementById('topProgressBar').style.width = '4%';
+            document.getElementById('topProgressBar').classList.add('scanning');
+            document.getElementById('statusText').textContent = crossSubnet
+                ? '正在并发探测目标网段与物理二层跨网段设备...'
+                : '正在初始化扫描任务...';
+
+            fetch('/api/scan', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    targets: targets,
+                    concurrency: 150,
+                    timeout_ms: 800,
+                    cross_subnet: crossSubnet
+                })
+            }).then(r => {
+                if (!r.ok) return r.text().then(t => { throw new Error(t); });
+                return r.json();
+            })
+              .then(() => {
+                  startPolling();
+              })
+              .catch(err => {
+                  showToast('启动失败: ' + err.message, '❌');
+                  resetScanState();
+              });
+        }
+
+        function stopScan() {
+            fetch('/api/stop', { method: 'POST' })
+                .then(() => {
+                    resetScanState();
+                    document.getElementById('statusText').textContent = `已手动停止扫描，当前已发现 ${allDevices.length} 台设备。`;
+                    showToast('扫描已停止', '⏹');
+                });
+        }
+
+        function resetScanState() {
+            isRunning = false;
+            updateScanButton(false);
+            document.getElementById('stopBtn').disabled = true;
+            document.getElementById('topProgressBar').classList.remove('scanning');
+            if (pollInterval) {
+                clearInterval(pollInterval);
+                pollInterval = null;
+            }
+        }
+
+        function updateScanButton(scanning) {
+            const btn = document.getElementById('scanBtn');
+            const icon = document.getElementById('scanBtnIcon');
+            const text = document.getElementById('scanBtnText');
+            if (scanning) {
+                btn.classList.add('is-scanning');
+                icon.textContent = '⏳';
+                text.textContent = '扫描中';
+            } else {
+                btn.classList.remove('is-scanning');
+                icon.textContent = '▶';
+                text.textContent = '扫 描';
+            }
+        }
+
+        function startPolling() {
+            if (pollInterval) clearInterval(pollInterval);
+            pollInterval = setInterval(() => {
+                fetch('/api/status')
+                    .then(r => r.json())
+                    .then(data => {
+                        const completed = data.completed || 0;
+                        const total = data.total || 0;
+                        const pct = total > 0 ? Math.min(100, (completed / total * 100)).toFixed(1) : 0;
+
+                        document.getElementById('progressBar').style.width = pct + '%';
+                        document.getElementById('topProgressBar').style.width = pct + '%';
+                        document.getElementById('statusText').textContent = `已探测: ${completed} / ${total} IP (${pct}%)`;
+
+                        if (data.devices) {
+                            allDevices = data.devices;
+                            updateCounts();
+                            applyFilter();
+                        }
+
+                        if (!data.is_running) {
+                            resetScanState();
+                            document.getElementById('progressBar').style.width = '100%';
+                            document.getElementById('topProgressBar').style.width = '100%';
+                            const sec = ((Date.now() - scanStartTime) / 1000).toFixed(1);
+                            const crossCnt = allDevices.filter(d => d.is_cross_subnet).length;
+                            let summary = `扫描完成 (耗时 ${sec}s) · 共发现 ${allDevices.length} 台在线设备`;
+                            if (crossCnt > 0) summary += `（含 ${crossCnt} 台跨网段设备）`;
+                            document.getElementById('statusText').textContent = summary;
+                            showToast(summary, '✨');
+                        }
+                    })
+                    .catch(() => {
+                        resetScanState();
+                    });
+            }, 350);
+        }
+
+        function updateCounts() {
+            const total = allDevices.length;
+            const cross = allDevices.filter(d => d.is_cross_subnet).length;
+            const local = total - cross;
+            const cam = allDevices.filter(d => d.device_type && d.device_type.includes('摄像头')).length;
+
+            document.getElementById('cnt-all').textContent = total;
+            document.getElementById('cnt-local').textContent = local;
+            document.getElementById('cnt-cross').textContent = cross;
+            document.getElementById('cnt-camera').textContent = cam;
+            document.getElementById('onlineCount').textContent = total;
+            document.getElementById('footerCrossCount').textContent = cross;
+        }
+
+        function normalizeMacKey(s) {
+            return (s || '').toLowerCase().replace(/[:\-\.\s]/g, '');
+        }
+
+        function applyFilter() {
+            const kw = document.getElementById('filterInput').value.toLowerCase().trim();
+            const kwMac = normalizeMacKey(kw);
+            filteredDevices = allDevices.filter(d => {
+                if (activeCategory === 'local' && d.is_cross_subnet) return false;
+                if (activeCategory === 'cross' && !d.is_cross_subnet) return false;
+                if (activeCategory === 'camera' && !(d.device_type && d.device_type.includes('摄像头'))) return false;
+
+                if (!kw) return true;
+                const macMatch = d.mac && (
+                    d.mac.toLowerCase().includes(kw) ||
+                    (kwMac.length >= 2 && normalizeMacKey(d.mac).includes(kwMac))
+                );
+                return (d.ip && d.ip.toLowerCase().includes(kw)) ||
+                       (d.name && d.name.toLowerCase().includes(kw)) ||
+                       (d.manufacturer && d.manufacturer.toLowerCase().includes(kw)) ||
+                       macMatch ||
+                       (d.device_type && d.device_type.toLowerCase().includes(kw)) ||
+                       (d.discovery_source && d.discovery_source.toLowerCase().includes(kw)) ||
+                       (d.subnet && d.subnet.toLowerCase().includes(kw));
+            });
+
+            // 排序（空值自动沉底，MAC 与 IP 均可自然清晰排序）
+            filteredDevices.sort((a, b) => {
+                if (sortField === 'ip') {
+                    const cmp = ipToNum(a.ip) - ipToNum(b.ip);
+                    return sortAsc ? cmp : -cmp;
+                }
+                const va = (a[sortField] || '').toString().trim();
+                const vb = (b[sortField] || '').toString().trim();
+                const aEmpty = !va || va === '-';
+                const bEmpty = !vb || vb === '-';
+                if (aEmpty && bEmpty) return ipToNum(a.ip) - ipToNum(b.ip);
+                if (aEmpty) return 1;
+                if (bEmpty) return -1;
+                const cmp = va.toLowerCase().localeCompare(vb.toLowerCase(), 'zh-CN');
+                return sortAsc ? cmp : -cmp;
+            });
+
+            renderTable();
+        }
+
+        function toggleExpand(ip) {
+            if (expandedIPs.has(ip)) {
+                expandedIPs.delete(ip);
+            } else {
+                expandedIPs.add(ip);
+            }
+            renderTable();
+        }
+
+        function getDeviceTypeIcon(type) {
+            if (!type) return '🔌';
+            if (type.includes('摄像头')) return '📹';
+            if (type.includes('Windows')) return '💻';
+            if (type.includes('路由') || type.includes('网关')) return '🌐';
+            if (type.includes('NAS')) return '🗄️';
+            if (type.includes('打印')) return '🖨️';
+            if (type.includes('Linux')) return '🐧';
+            return '📡';
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('deviceTableBody');
+
+            if (filteredDevices.length === 0) {
+                if (isRunning) {
+                    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-placeholder"><div class="empty-icon-ring">⏳</div><div class="empty-title">正在深度扫描局域网与二层物理链路...</div><div class="empty-sub">正在并发执行 ARP、ONVIF、海康 SADP、大华 DHIP、雄迈、SSDP、mDNS 及 NetBIOS 探测</div></div></td></tr>`;
+                } else if (allDevices.length > 0) {
+                    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-placeholder"><div class="empty-icon-ring">🔎</div><div class="empty-title">当前分类或筛选条件下暂无匹配设备</div><div class="empty-sub">可点击上方“全部在线”标签或清空右侧过滤关键词查看全部 ${allDevices.length} 台设备</div></div></td></tr>`;
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-placeholder"><div class="empty-icon-ring">📡</div><div class="empty-title">未发现设备</div><div class="empty-sub">请检查网线连接，确保已开启“跨网段自动发现”后再次点击“扫 描”</div></div></td></tr>`;
+                }
+                return;
+            }
+
+            let html = '';
+            filteredDevices.forEach(d => {
+                const isExp = expandedIPs.has(d.ip);
+                const isCross = !!d.is_cross_subnet;
+                const hasServices = d.services && d.services.length > 0;
+
+                let badgeClass = 'vendor-badge';
+                if (d.device_type && d.device_type.includes('摄像头')) badgeClass += ' camera';
+                else if (d.device_type && d.device_type.includes('Windows')) badgeClass += ' windows';
+                else if (d.device_type && (d.device_type.includes('路由') || d.device_type.includes('网关'))) badgeClass += ' router';
+
+                const subnetBadge = isCross
+                    ? `<span class="badge-cross" title="与本机不在同一网段，通过二层穿透发现">跨网段</span>`
+                    : `<span class="badge-local">本机段</span>`;
+
+                const sourceBadge = d.discovery_source
+                    ? `<span class="source-tag" title="发现协议来源">${escapeHtml(d.discovery_source)}</span>`
+                    : '';
+
+                html += `
+                    <tr class="device-row ${isCross ? 'is-cross' : ''}" onclick="toggleExpand('${d.ip}')">
+                        <td style="text-align: center;">
+                            <span class="toggle-arrow has-details ${isExp ? 'expanded' : ''}">▶</span>
+                        </td>
+                        <td>
+                            <div class="status-cell">
+                                <span class="status-dot"></span>
+                                ${subnetBadge}
+                                ${sourceBadge}
+                            </div>
+                        </td>
+                        <td>
+                            <div style="font-weight:600;color:#f8fafc;">${escapeHtml(d.name || '-')}</div>
+                            ${d.workgroup ? `<div style="font-size:11px;color:#64748b;margin-top:2px;">工作组: ${escapeHtml(d.workgroup)}</div>` : ''}
+                        </td>
+                        <td onclick="event.stopPropagation()">
+                            <div class="copy-cell">
+                                <span class="ip-text">${d.ip}</span>
+                                <button class="btn-copy-mini" onclick="copyText('${d.ip}', 'IP 地址')" title="复制 IP">复制</button>
+                            </div>
+                        </td>
+                        <td onclick="event.stopPropagation()">
+                            <div class="copy-cell">
+                                <span class="mac-text">${d.mac || '-'}</span>
+                                ${d.mac ? `<button class="btn-copy-mini" onclick="copyText('${d.mac}', 'MAC 地址')" title="复制 MAC">复制</button>` : ''}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="${badgeClass}" title="${escapeHtml(d.manufacturer || '未知')}">${escapeHtml(d.manufacturer || '未知')}</span>
+                        </td>
+                        <td>
+                            <span class="type-cell">
+                                <span>${getDeviceTypeIcon(d.device_type)}</span>
+                                <span>${escapeHtml(d.device_type || '网络设备')}</span>
+                            </span>
+                        </td>
+                        <td style="text-align: right; white-space: nowrap;" onclick="event.stopPropagation()">
+                            <button class="action-pill" onclick="launchAction('ping', '${d.ip}')">Ping</button>
+                            ${getQuickActionButton(d)}
+                        </td>
+                    </tr>
+                `;
+
+                // 展开详情行
+                if (isExp) {
+                    const portsText = (d.open_ports && d.open_ports.length > 0) ? d.open_ports.join(', ') : '未探测到开放端口';
+                    html += `
+                        <tr class="details-row ${isCross ? 'is-cross' : ''}">
+                            <td colspan="8">
+                                <div class="details-container">
+                                    <div class="meta-grid">
+                                        <div class="meta-item"><span class="meta-key">所属网段:</span><span class="meta-val">${escapeHtml(d.subnet || '-')}</span></div>
+                                        <div class="meta-item">
+                                            <span class="meta-key">物理 MAC:</span>
+                                            <span class="meta-val">${escapeHtml(d.mac || '未获取')}</span>
+                                            ${d.mac ? `<button class="btn-act" style="padding:2px 7px;font-size:10.5px;" onclick="copyText('${d.mac}', 'MAC (:格式)')">复制:</button><button class="btn-act" style="padding:2px 7px;font-size:10.5px;" onclick="copyText('${d.mac.replace(/:/g, '-')}', 'MAC (-格式)')">复制-</button>` : ''}
+                                        </div>
+                                        <div class="meta-item"><span class="meta-key">发现协议:</span><span class="meta-val">${escapeHtml(d.discovery_source || '标准探测')}</span></div>
+                                        <div class="meta-item"><span class="meta-key">操作系统:</span><span class="meta-val">${escapeHtml(d.os || '未知')}</span></div>
+                                        <div class="meta-item"><span class="meta-key">开放端口:</span><span class="meta-val">${escapeHtml(portsText)}</span></div>
+                                        ${d.latency_ms ? `<div class="meta-item"><span class="meta-key">延迟:</span><span class="meta-val">${d.latency_ms} ms</span></div>` : ''}
+                                        ${isCross ? `<div class="meta-item"><span style="color:#c4b5fd;">⚡ 跨网段提示：已通过物理二层穿透捕获此设备 IP 与 MAC，若需浏览器直接访问其 Web 界面，请确保路由互通。</span></div>` : ''}
+                                    </div>
+                                    ${hasServices ? `
+                                        <div style="font-size:12px;color:#94a3b8;font-weight:600;">
+                                            📦 开放网络服务与连接入口 (${d.services.length}):
+                                        </div>
+                                        <div class="service-list">
+                                            ${d.services.map(s => renderServiceCard(d.ip, s)).join('')}
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }
+            });
+
+            tbody.innerHTML = html;
+        }
+
+        function getQuickActionButton(d) {
+            if (d.services && d.services.length > 0) {
+                for (let s of d.services) {
+                    if (s.type.includes('HTTP')) {
+                        const title = d.is_cross_subnet ? '打开 Web 页面（跨网段需路由互通）' : '打开 Web 管理页面';
+                        return `<a class="action-pill" href="${s.action_url}" target="_blank" title="${title}">🌐 Web</a>`;
+                    }
+                    if (s.type === 'RDP') {
+                        return `<button class="action-pill" onclick="launchAction('rdp', '${d.ip}')">🖥️ 远程</button>`;
+                    }
+                    if (s.type === 'SMB') {
+                        return `<button class="action-pill" onclick="launchAction('smb', '${d.ip}')">📁 共享</button>`;
+                    }
+                }
+            }
+            return '';
+        }
+
+        function renderServiceCard(ip, s) {
+            let icon = '🔌';
+            let actBtn = '';
+
+            if (s.type.includes('HTTP')) {
+                icon = '🌐';
+                actBtn = `<a class="btn-act" href="${s.action_url}" target="_blank">打开页面</a>`;
+            } else if (s.type === 'RDP') {
+                icon = '🖥️';
+                actBtn = `<button class="btn-act" onclick="launchAction('rdp', '${ip}')">远程桌面</button>`;
+            } else if (s.type === 'SMB' || s.type === 'NetBIOS') {
+                icon = '📁';
+                actBtn = `<button class="btn-act" onclick="launchAction('smb', '${ip}')">打开共享</button>`;
+            } else if (s.type === 'RTSP') {
+                icon = '📹';
+                actBtn = `<button class="btn-act" onclick="copyText('${s.action_url}', 'RTSP 流地址')">复制流地址</button>`;
+            } else if (s.type === 'ONVIF') {
+                icon = '📡';
+                actBtn = `<button class="btn-act" onclick="copyText('${s.action_url}', 'ONVIF 地址')">复制地址</button>`;
+            } else if (s.type === 'SSH') {
+                icon = '💻';
+                actBtn = `<button class="btn-act" onclick="copyText('${s.action_url}', 'SSH 命令')">复制 SSH</button>`;
+            } else {
+                actBtn = `<button class="btn-act" onclick="copyText('${ip}:${s.port}', '服务地址')">复制端口</button>`;
+            }
+
+            return `
+                <div class="service-card">
+                    <div class="service-left">
+                        <span class="service-icon">${icon}</span>
+                        <div style="min-width:0;">
+                            <div class="service-title">${escapeHtml(s.type)} (端口 ${s.port})</div>
+                            <div class="service-sub" title="${escapeHtml((s.description || '') + ' ' + (s.banner || ''))}">${escapeHtml(s.description || '')} ${s.banner ? '· ' + escapeHtml(s.banner) : ''}</div>
+                        </div>
+                    </div>
+                    <div>${actBtn}</div>
+                </div>
+            `;
+        }
+
+        function launchAction(action, ip) {
+            fetch('/api/launch', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: action, ip: ip })
+            })
+            .then(() => showToast(`已调用本地 ${action.toUpperCase()} -> ${ip}`, '🚀'))
+            .catch(e => showToast('调用本地动作失败: ' + e, '❌'));
+        }
+
+        function copyText(text, label) {
+            if (!text) return;
+            const onOk = () => showToast(`已复制${label || '内容'}: ${text}`, '📋');
+            const fallbackCopy = () => {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.focus();
+                    ta.select();
+                    const ok = document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    if (ok) onOk();
+                    else showToast('复制失败，请手动选中复制', '⚠️');
+                } catch {
+                    showToast('复制失败，请手动选中复制', '⚠️');
+                }
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(onOk).catch(fallbackCopy);
+            } else {
+                fallbackCopy();
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        // 桌面 APP 窗口生命周期协同：页面关闭时通知后台退出
+        window.addEventListener('beforeunload', function() {
+            navigator.sendBeacon('/api/exit');
+        });
+
+        // 定期发送心跳保活
+        setInterval(function() {
+            fetch('/api/ping').catch(() => {});
+        }, 5000);
+    </script>
+</body>
+</html>
